@@ -1,11 +1,11 @@
 ---
 name: mermaid
-description: "Must read guide on creating/editing mermaid charts with validation tools and syntax reference for all diagram types"
+description: "Must read guide on creating clear, well-designed mermaid diagrams — includes design principles, diagram type selection, and syntax reference for all 18 diagram types"
 ---
 
 # Mermaid Skill
 
-Use this skill to quickly validate Mermaid diagrams by parsing + rendering them with the official Mermaid CLI. Includes a syntax reference for every Mermaid diagram type.
+Use this skill to design, write, and validate Mermaid diagrams. Covers design principles for clear visual explanation, a decision guide for choosing diagram types, and a syntax reference for all 18 Mermaid diagram types. Validation uses the official Mermaid CLI.
 
 ## Arguments
 
@@ -48,13 +48,85 @@ skills/mermaid/tools/validate.sh <filename.mmd> [output.svg]
 3. Run `skills/mermaid/tools/validate.sh <filename.mmd>`.
 4. Fix any errors shown by the CLI.
 5. **Always show the ASCII preview output to the user.** The tool prints an ASCII rendering of the diagram — display it in your response so the user can see the result without opening another tool.
-6. Once it validates, if the diagram will live in Markdown, copy the Mermaid block into the target Markdown file.
+6. **Quality check before finishing.** Review the diagram against this checklist:
+   - Title or header present (e.g. `title`, `---\ntitle:`, or a top-level label)
+   - 5–15 nodes. If more, split into separate diagrams.
+   - Every edge has a label (what flows, what triggers, what relationship)
+   - Labels are concrete and specific — no vague "data", "process", or "info"
+   - Colors/styles encode meaning or are absent — no decorative styling
+   - Diagram type matches the question being answered (see *Choosing the Right Diagram Type* below)
+7. Once it validates and passes the quality check, if the diagram will live in Markdown, copy the Mermaid block into the target Markdown file.
 
 ---
 
-## Diagram Type Reference
+## Design Principles
 
-Pick the right diagram for the job. Each section shows what it's for and the essential syntax.
+### Scope and Focus
+
+- **One concept per diagram.** A diagram should answer one question. "How does auth work?" is one diagram. "How does the whole system work?" is five diagrams.
+- **5–15 nodes is the sweet spot.** Fewer than 5 and you probably don't need a diagram. More than 15 and readers get lost — split it up.
+- **Title everything.** Every diagram needs a title or prominent top-level label. Without one, readers have to reverse-engineer what they're looking at.
+- **Scope to your audience.** A diagram for a new teammate shows different detail than one for a principal engineer. Match the abstraction level to who's reading it.
+
+### Labels and Naming
+
+- **Be concrete and specific.** "User submits order" beats "data". "POST /api/orders" beats "request". If a label could apply to anything, it's too vague.
+- **Verb-first edge labels.** Edges describe actions or relationships: "sends auth token", "triggers rebuild", "contains". Noun-only labels ("data", "response") leave the reader guessing.
+- **No orphan abbreviations.** If you use an abbreviation, define it in the node text: `DB["PostgreSQL Database"]`, not just `DB`.
+- **Meaningful node IDs.** Use IDs that read naturally in the source: `authService`, `orderDB`, not `A`, `B`, `C`. This also makes the `.mmd` file self-documenting.
+
+### Visual Clarity
+
+- **Maximize the data-ink ratio.** Every visual element should convey information. If a color, line, or shape doesn't encode meaning, remove it.
+- **Relationships matter more than node decoration.** Spend effort on edge labels and flow direction, not on styling individual boxes.
+- **Direction encodes meaning.** Top-down (`TD`) implies hierarchy or time flow. Left-right (`LR`) implies a pipeline or data flow. Choose direction intentionally.
+- **Use subgraphs to reduce clutter.** Group related nodes into named subgraphs. This creates visual hierarchy and lets readers zoom in mentally.
+- **Show dynamics, not just structure.** Where possible, show what triggers transitions, what messages flow, what changes state — not just which boxes connect.
+
+### Common Mistakes to Avoid
+
+- **The mega-diagram.** Cramming an entire system into one diagram. If you need to scroll, you need to split.
+- **The decoration trap.** Adding colors, thick borders, and gradients "to make it look nice." If the colors don't encode meaning (like status or category), they're noise.
+- **The abstraction mismatch.** Mixing high-level architecture with implementation details. Don't show "Kubernetes Pod" next to "User clicks button" in the same diagram.
+- **Unlabeled edges.** An arrow without a label says "these are related somehow." That's almost never enough information.
+
+---
+
+## Choosing the Right Diagram Type
+
+| Question you're answering | Diagram type |
+|---|---|
+| How does this process work? | Flowchart |
+| What messages pass between services? | Sequence Diagram |
+| What are the parts and relationships? | Class / ER Diagram |
+| What states can this be in? | State Diagram |
+| What's the system architecture? | Architecture / Block |
+| When did things happen? | Timeline / Gantt |
+| How do quantities flow or distribute? | Sankey / Pie |
+| How do options compare on two axes? | Quadrant Chart |
+| What's the branching strategy? | Git Graph |
+| What tasks are in what stage? | Kanban |
+
+**Rule of thumb:** Flowcharts and sequence diagrams cover 80% of needs. Start there unless the question clearly calls for something else.
+
+---
+
+## Syntax Reference
+
+Detailed syntax for every Mermaid diagram type. See *Design Principles* above for guidance on what makes a diagram effective, and *Choosing the Right Diagram Type* to pick the right one.
+
+### General Syntax Tips
+
+**Multi-line labels:** `\n` does **not** work in Mermaid. Use markdown strings with backticks and real newlines:
+
+```mermaid
+flowchart TD
+    A["`Line 1
+Line 2
+Line 3`"]
+```
+
+Markdown strings also support **bold** (`**text**`) and *italic* (`*text*`) formatting inside the backticks.
 
 ### 1. Flowchart
 

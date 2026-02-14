@@ -4,6 +4,7 @@ Validate and preview Mermaid diagrams directly from Claude Code using the offici
 
 ## What it does
 
+- **Design guidance** — Built-in design principles, quality checklist, and a decision table for choosing the right diagram type
 - **Syntax validation** — Parses and renders Mermaid source files via `@mermaid-js/mermaid-cli`, catching syntax errors before they hit your docs
 - **ASCII preview** — Prints a terminal-friendly ASCII rendering of your diagram using `beautiful-mermaid`
 - **SVG output** — Optionally renders to a persistent SVG file for embedding or inspection
